@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public Rooms — TShare</title>
+  <meta name="description" content="Join a live public TShare room with a short code. Presence, typing indicators, emoji, and instant messages over WebSockets.">
+  <meta name="theme-color" content="#070a11">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("tshare:theme");
+      document.documentElement.setAttribute("data-theme", savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+    } catch (e) {}
+  </script>
+  <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/rooms.js" defer></script>
+</head>
+<body data-page="rooms">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="index.html" aria-label="TShare home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__word">T<span>Share</span></span>
+        <span class="brand__beta">beta</span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <div class="nav-links">
+          <a class="nav-link" href="dashboard.html" data-nav-link="dashboard">Dashboard</a>
+          <a class="nav-link nav-link--buy" href="dashboard.html#premium">Buy code</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown-menu" role="menu">
+              <a href="index.html#share-studio" data-share-intent="text" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M5 12h10M5 18h7"/></svg></span><span class="dropdown-text"><strong>Share text</strong><span>Notes, links &amp; snippets</span></span></a>
+              <a href="index.html#share-studio" data-share-intent="image" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><span class="dropdown-text"><strong>Share image</strong><span>Up to 5 MB, instant preview</span></span></a>
+              <a href="index.html#share-studio" data-share-intent="file" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="dropdown-text"><strong>Share file</strong><span>Private transfer up to 50 MB</span></span></a>
+            </div>
+          </div>
+          <a class="nav-link" href="receive.html" data-nav-link="receive">Receive</a>
+          <a class="nav-link is-active" href="rooms.html" data-nav-link="rooms" aria-current="page">Public rooms</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown-menu" role="menu">
+              <a href="legal.html#about" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="dropdown-text"><strong>About TShare</strong><span>Why we built the short-code way</span></span></a>
+              <a href="legal.html#contact" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="dropdown-text"><strong>Contact</strong><span>Support, abuse &amp; questions</span></span></a>
+              <a href="legal.html#privacy" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6Z"/></svg></span><span class="dropdown-text"><strong>Privacy</strong><span>Privacy Policy &amp; data choices</span></span></a>
+              <a href="legal.html#terms" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="dropdown-text"><strong>Terms</strong><span>Fair-use rules for the service</span></span></a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <div class="auth-guest" data-auth="guest">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.8 3-6 7-6s6.4 2.2 7 6"/></svg>
+            <span class="guest-label">Guest</span>
+            <a href="dashboard.html#auth-login">Log in</a>
+            <a href="dashboard.html#auth-register">Register</a>
+          </div>
+          <div class="auth-user" data-auth="user" hidden>
+            <a class="user-chip" href="dashboard.html" title="Open dashboard"><span class="avatar" data-user-initial>G</span><span class="user-chip__name" data-user-name>Member</span></a>
+            <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M9 12h9"/></svg></button>
+          </div>
+          <a class="btn btn--primary" href="index.html#share-studio">New share</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-intro rooms-intro">
+        <div>
+          <span class="eyebrow">Open room protocol</span>
+          <h1>Public <span class="accent-text">rooms.</span></h1>
+          <p class="lede">Drop into a live room with one short code. Messages travel over Realtime WebSockets, and leave no trace when the room empties.</p>
+        </div>
+        <div class="receive-badges">
+          <span class="badge">Live presence</span>
+          <span class="badge">Typing dots</span>
+          <span class="badge">No signup</span>
+        </div>
+      </div>
+
+      <div class="inline-notice" id="rooms-config-notice" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 9v4m0 3h.01"/><path d="M10.3 3.7 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg>
+        <div><strong>Rooms need a live Supabase project.</strong> Add the URL and anon key in <code>js/config.js</code> to join the WebSocket.</div>
+      </div>
+
+      <section class="rooms-lobby" id="rooms-lobby">
+        <div class="lobby-grid">
+          <div class="lobby-card">
+            <span class="eyebrow">Find your people</span>
+            <h2>Open a room.<br><span class="accent-text">Say what matters.</span></h2>
+            <p class="lobby-copy">Pick a display name and enter a room code. Rooms are public to anyone who has the code, so don’t share secrets here.</p>
+
+            <form id="room-join-form" novalidate>
+              <div class="field">
+                <label class="field__label" for="room-name">Display name</label>
+                <input class="input" id="room-name" type="text" maxlength="24" autocomplete="nickname" placeholder="How should the room see you?">
+              </div>
+              <div class="field">
+                <label class="field__label" for="room-code">Room code <span>4–12 letters &amp; numbers</span></label>
+                <div class="room-code-input">
+                  <input class="input mono" id="room-code" type="text" maxlength="12" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="ORBIT7">
+                  <button class="btn btn--ghost" id="generate-room" type="button" title="Generate a fresh room code">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3"/></svg>
+                    New
+                  </button>
+                </div>
+              </div>
+              <div class="form-error" id="room-error" role="alert"></div>
+              <button class="btn btn--primary btn--lg btn--block" id="room-join-btn" type="submit">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="btn__idle">Enter room <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+              </button>
+            </form>
+
+            <div class="suggestion-block">
+              <span class="option-label">Or browse a house room</span>
+              <div class="room-suggestions">
+                <button type="button" class="room-suggestion" data-room-suggestion="ORBIT7"><span class="room-suggestion__emoji">🛰️</span><span><strong>Orbit Seven</strong><small>late-night ideas</small></span></button>
+                <button type="button" class="room-suggestion" data-room-suggestion="AFTERS"><span class="room-suggestion__emoji">🌙</span><span><strong>Afters</strong><small>the after-party feed</small></span></button>
+                <button type="button" class="room-suggestion" data-room-suggestion="MAKER9"><span class="room-suggestion__emoji">🛠️</span><span><strong>Maker Nine</strong><small>show what you built</small></span></button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="lobby-side">
+            <div class="lobby-preview">
+              <div class="lobby-preview__head">
+                <span class="badge"><span class="pulse-dot"></span>Live room preview</span>
+                <span class="mono">#ORBIT7</span>
+              </div>
+              <div class="lobby-preview__messages">
+                <div class="preview-message">
+                  <span class="avatar" style="background:linear-gradient(135deg,#ff9b6b,#d94daf)">M</span>
+                  <div><strong>Mira</strong><p>Who’s got the key for tonight?</p><small>just now</small></div>
+                </div>
+                <div class="preview-message preview-message--alt">
+                  <span class="avatar" style="background:linear-gradient(135deg,#65e8ae,#1b9f9e)">J</span>
+                  <div><strong>Jules</strong><p>4F9K. Same one as last time.</p><small>just now</small></div>
+                </div>
+                <div class="typing-preview"><span></span><span></span><span></span> Theo is typing</div>
+              </div>
+            </div>
+            <div class="lobby-points">
+              <div><span class="lobby-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c.4-3.3 2.3-5.4 5.5-5.4S14.1 16.7 14.5 20M16 5a3 3 0 0 1 0 6M17 15c2.1.5 3.2 2.1 3.5 4.5"/></svg></span><div><strong>Presence that feels alive</strong><p>See who’s here and who’s mid-thought.</p></div></div>
+              <div><span class="lobby-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6Z"/></svg></span><div><strong>Nothing to clean up</strong><p>Messages are broadcast, not filed away.</p></div></div>
+              <div><span class="lobby-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/></svg></span><div><strong>One-click copying</strong><p>Grab any message and keep the good bits.</p></div></div>
+            </div>
+            <div class="lobby-quote">
+              <span class="ticker__spark">✦</span>
+              <p>“The best room is the one that already knows the code.”</p>
+              <small>— TShare house rules</small>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="rooms-chat" id="rooms-chat" hidden aria-label="Live room">
+        <div class="chat-shell">
+          <aside class="chat-sidebar">
+            <div class="chat-sidebar__brand">
+              <span class="chat-sidebar__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span>
+              <div><span class="tiny muted">Public room</span><strong id="sidebar-room-code">#——</strong></div>
+            </div>
+
+            <div class="room-identity">
+              <div class="room-identity__glow" aria-hidden="true"></div>
+              <span class="tiny muted">Room code</span>
+              <strong class="room-identity__code" id="chat-room-code">——</strong>
+              <div class="room-identity__actions">
+                <button class="icon-btn" id="copy-room-code" type="button" title="Copy room code" aria-label="Copy room code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="btn btn--soft btn--sm" id="share-room-link" type="button">Invite link</button>
+              </div>
+            </div>
+
+            <div class="chat-section">
+              <div class="chat-section__head"><span>Online now</span><span class="online-count" id="online-count">1</span></div>
+              <div class="presence-list" id="presence-list"></div>
+            </div>
+
+            <div class="chat-section chat-rules">
+              <div class="chat-section__head"><span>House rules</span></div>
+              <ol>
+                <li>Keep it public-safe.</li>
+                <li>No spam or flooding.</li>
+                <li>Copy what matters.</li>
+              </ol>
+            </div>
+
+            <button class="btn btn--ghost chat-leave" id="leave-room" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M9 12h9"/></svg>
+              Leave room
+            </button>
+          </aside>
+
+          <div class="chat-main">
+            <header class="chat-head">
+              <div class="chat-head__room">
+                <span class="chat-head__hash">#</span>
+                <div><h2 id="chat-room-title">Room</h2><span id="connection-status"><span class="pulse-dot"></span> connecting</span></div>
+              </div>
+              <div class="chat-head__meta">
+                <span class="chat-online"><span class="pulse-dot"></span><strong id="chat-online-count">1</strong> online</span>
+                <button class="icon-btn" id="mobile-sidebar-toggle" type="button" aria-label="Show room info" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <div class="message-feed" id="message-feed" role="log" aria-live="polite" aria-label="Room messages"></div>
+
+            <div class="typing-row" id="typing-row" aria-live="polite">
+              <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span id="typing-text"></span>
+            </div>
+
+            <form class="composer" id="message-form">
+              <div class="emoji-bar" aria-label="Quick emoji">
+                <button type="button" data-emoji="👋" aria-label="Add waving hand">👋</button>
+                <button type="button" data-emoji="✨" aria-label="Add sparkles">✨</button>
+                <button type="button" data-emoji="🔥" aria-label="Add fire">🔥</button>
+                <button type="button" data-emoji="😂" aria-label="Add laughing face">😂</button>
+                <button type="button" data-emoji="🫡" aria-label="Add salute">🫡</button>
+                <button type="button" data-emoji="💜" aria-label="Add purple heart">💜</button>
+                <button type="button" data-emoji="👀" aria-label="Add eyes">👀</button>
+                <button type="button" data-emoji="🚀" aria-label="Add rocket">🚀</button>
+              </div>
+              <div class="composer__input">
+                <label class="visually-hidden" for="message-input">Message</label>
+                <textarea class="composer__textarea" id="message-input" rows="1" maxlength="1000" placeholder="Message the room…" aria-describedby="composer-help"></textarea>
+                <span class="composer__hint" id="composer-help">Enter to send · Shift + Enter for a new line</span>
+              </div>
+              <button class="btn btn--primary composer__send" id="send-message" type="submit" aria-label="Send message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Z"/><path d="M7 12h14"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="TShare home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__word">T<span>Share</span></span></a>
+          <p>One short key for the things that shouldn’t get lost in a thread.</p>
+          <div class="hero-meta"><span class="footer-status">All systems normal</span></div>
+        </div>
+        <div class="footer-col"><h4>Create</h4><a href="index.html#share-studio">Share text</a><a href="index.html#share-studio">Share image</a><a href="index.html#share-studio">Share file</a><a href="dashboard.html#premium">Buy a code</a></div>
+        <div class="footer-col"><h4>Explore</h4><a href="receive.html">Receive</a><a href="rooms.html">Public rooms</a><a href="dashboard.html">Dashboard</a><a href="dashboard.html#dropbox">Dropbox</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="legal.html#about">About</a><a href="legal.html#contact">Contact</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a></div>
+      </div>
+      <div class="footer-bottom"><span>© <span data-year>2026</span> TShare. Built for the short version.</span><span class="footer-status">Serverless by design</span></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal, Privacy &amp; About — TShare</title>
+  <meta name="description" content="How TShare works, what we store, how long shares live, and the rules for using the short-code sharing service.">
+  <meta name="theme-color" content="#070a11">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("tshare:theme");
+      document.documentElement.setAttribute("data-theme", savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+    } catch (e) {}
+  </script>
+  <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/legal.js" defer></script>
+</head>
+<body data-page="legal">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="index.html" aria-label="TShare home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__word">T<span>Share</span></span>
+        <span class="brand__beta">beta</span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <div class="nav-links">
+          <a class="nav-link" href="dashboard.html" data-nav-link="dashboard">Dashboard</a>
+          <a class="nav-link nav-link--buy" href="dashboard.html#premium">Buy code</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown-menu" role="menu">
+              <a href="index.html#share-studio" data-share-intent="text" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M5 12h10M5 18h7"/></svg></span><span class="dropdown-text"><strong>Share text</strong><span>Notes, links &amp; snippets</span></span></a>
+              <a href="index.html#share-studio" data-share-intent="image" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><span class="dropdown-text"><strong>Share image</strong><span>Up to 5 MB, instant preview</span></span></a>
+              <a href="index.html#share-studio" data-share-intent="file" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="dropdown-text"><strong>Share file</strong><span>Private transfer up to 50 MB</span></span></a>
+            </div>
+          </div>
+          <a class="nav-link" href="receive.html" data-nav-link="receive">Receive</a>
+          <a class="nav-link" href="rooms.html" data-nav-link="rooms">Public rooms</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown-menu" role="menu">
+              <a href="legal.html#about" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="dropdown-text"><strong>About TShare</strong><span>Why we built the short-code way</span></span></a>
+              <a href="legal.html#contact" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="dropdown-text"><strong>Contact</strong><span>Support, abuse &amp; questions</span></span></a>
+              <a href="legal.html#privacy" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6Z"/></svg></span><span class="dropdown-text"><strong>Privacy</strong><span>Privacy Policy &amp; data choices</span></span></a>
+              <a href="legal.html#terms" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="dropdown-text"><strong>Terms</strong><span>Fair-use rules for the service</span></span></a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <div class="auth-guest" data-auth="guest">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.8 3-6 7-6s6.4 2.2 7 6"/></svg>
+            <span class="guest-label">Guest</span>
+            <a href="dashboard.html#auth-login">Log in</a>
+            <a href="dashboard.html#auth-register">Register</a>
+          </div>
+          <div class="auth-user" data-auth="user" hidden>
+            <a class="user-chip" href="dashboard.html" title="Open dashboard"><span class="avatar" data-user-initial>G</span><span class="user-chip__name" data-user-name>Member</span></a>
+            <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M9 12h9"/></svg></button>
+          </div>
+          <a class="btn btn--primary" href="index.html#share-studio">New share</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container legal-page">
+      <div class="page-intro legal-intro">
+        <div>
+          <span class="eyebrow">The fine print, in plain type</span>
+          <h1>Clear rules.<br><span class="accent-text">Quiet service.</span></h1>
+          <p class="lede">How TShare works, what happens to your keys, and the boundaries we ask everyone to respect.</p>
+        </div>
+        <div class="receive-badges">
+          <span class="badge">No ad trackers</span>
+          <span class="badge">Private files</span>
+          <span class="badge">You control deletion</span>
+        </div>
+      </div>
+
+      <div class="legal-layout">
+        <aside class="legal-toc" aria-label="On this page">
+          <span class="legal-toc__label">On this page</span>
+          <nav>
+            <a href="#about" class="legal-toc__link">About TShare</a>
+            <a href="#privacy" class="legal-toc__link">Privacy Policy</a>
+            <a href="#data" class="legal-toc__link">Your data controls</a>
+            <a href="#terms" class="legal-toc__link">Terms of Use</a>
+            <a href="#fair-use" class="legal-toc__link">Fair use</a>
+            <a href="#premium" class="legal-toc__link">Premium keys</a>
+            <a href="#contact" class="legal-toc__link">Contact</a>
+          </nav>
+          <div class="legal-toc__meta">
+            <span class="pulse-dot"></span>
+            <span>Last updated <time datetime="2026-12-03">3 Dec 2026</time></span>
+          </div>
+        </aside>
+
+        <article class="legal-content">
+          <section id="about" class="legal-section">
+            <span class="eyebrow">01 / About</span>
+            <h2>A shorter path between two people.</h2>
+            <p class="legal-lede">TShare turns a file, an image or a note into a short key you can say out loud. No feed, no follower graph, no “open in app” detour.</p>
+            <p>The service is built around a simple idea: the thing you need to send should be reachable in the time it takes to read six characters. Shares are private by default, files live in a private bucket, and recipients receive short-lived signed links instead of public URLs.</p>
+            <p>TShare is intentionally small. Public rooms are ephemeral conversations over WebSockets. Premium keys make a share easier to remember. Everything else gets out of the way.</p>
+            <div class="legal-pullquote">
+              <span class="ticker__spark">✦</span>
+              <p>One key. One moment. Then it’s gone — unless you chose otherwise.</p>
+            </div>
+          </section>
+
+          <section id="privacy" class="legal-section">
+            <span class="eyebrow">02 / Privacy</span>
+            <h2>What we store, and why.</h2>
+            <p class="legal-lede">We collect the minimum needed to deliver a share and keep the service healthy. We do not sell personal data, and there are no advertising trackers on these pages.</p>
+            <div class="legal-table-wrap">
+              <table class="legal-table">
+                <thead><tr><th>Data</th><th>Why we have it</th><th>Retention</th></tr></thead>
+                <tbody>
+                  <tr><td>Share content &amp; files</td><td>To deliver your text, image or file to the recipient</td><td>Until the validity you chose, or until deleted</td></tr>
+                  <tr><td>Account email &amp; display name</td><td>To sign you in, show your dashboard and issue premium keys</td><td>Until you delete your account</td></tr>
+                  <tr><td>Share metadata</td><td>Type, expiry, one-time state, password hash, dropbox delivery note</td><td>With the share</td></tr>
+                  <tr><td>Salted IP hash</td><td>To rate-limit key guessing and abuse</td><td>Up to 7 days</td></tr>
+                  <tr><td>Premium purchase event</td><td>To show the live ticker and keep a receipt</td><td>Until account deletion</td></tr>
+                  <tr><td>Local preferences</td><td>Theme, display name, dismissed install banner</td><td>In your browser until cleared</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Private files, short links</h3>
+            <p>Files are stored in a private Supabase Storage bucket. The browser never receives a permanent public file URL. When a share is claimed, the server checks expiry, password and one-time state, then issues a signed URL that expires after five minutes. Storage objects are deleted when a share is deleted, when it expires, or when you delete your account.</p>
+            <h3>Passwords</h3>
+            <p>Share passwords are hashed with PBKDF2-HMAC-SHA-256 (210,000 iterations) inside an Edge Function. The plaintext password is never stored. Account passwords are handled by Supabase Auth and are never visible to TShare.</p>
+            <h3>Rooms</h3>
+            <p>Public rooms use Supabase Realtime Broadcast and Presence. Messages are relayed to connected clients and are not written to our database. Anyone with the room code can read them while connected, so treat rooms as public and ephemeral.</p>
+            <h3>Processors</h3>
+            <p>We rely on Supabase for authentication, database, storage and realtime infrastructure; Cloudflare Pages, Vercel or GitHub Pages for static hosting; and Google Fonts for typefaces if your network loads them. Each provider processes data under its own terms and security program.</p>
+            <h3>Your choices</h3>
+            <p>You can revoke a share, pause a dropbox, clear local preferences in your browser, or delete your account and all associated data from the dashboard. You can also contact us to request access or deletion. We do not knowingly collect data from children under 13.</p>
+          </section>
+
+          <section id="data" class="legal-section">
+            <span class="eyebrow">03 / Data controls</span>
+            <h2>Deletion is a feature, not a request form.</h2>
+            <p class="legal-lede">Most controls are available directly in your dashboard, without a support ticket.</p>
+            <div class="legal-card-grid">
+              <div class="legal-mini-card"><span class="legal-mini-icon">01</span><h3>Revoke a share</h3><p>Delete any active key from Dashboard → Active shares. The code and file are removed immediately.</p></div>
+              <div class="legal-mini-card"><span class="legal-mini-icon">02</span><h3>Pause a dropbox</h3><p>Toggle a public dropbox closed from Dashboard → Dropbox. The link stops accepting uploads right away.</p></div>
+              <div class="legal-mini-card"><span class="legal-mini-icon">03</span><h3>Delete everything</h3><p>Dashboard → Account → Delete account removes your profile, shares, dropboxes, premium key and stored files.</p></div>
+              <div class="legal-mini-card"><span class="legal-mini-icon">04</span><h3>Expired by default</h3><p>Six-hour shares are cleaned up automatically. One-time shares are inaccessible after the first retrieval.</p></div>
+            </div>
+            <p class="legal-note">Some records may persist briefly in encrypted backups after deletion. They are not used to serve content and age out under our infrastructure provider’s backup schedule.</p>
+          </section>
+
+          <section id="terms" class="legal-section">
+            <span class="eyebrow">04 / Terms</span>
+            <h2>The rules for using TShare.</h2>
+            <p class="legal-lede">By using TShare you agree to these terms. If you do not agree, please do not use the service.</p>
+            <h3>Eligibility</h3>
+            <p>You must be at least 13 years old and legally able to enter into these terms. If you use TShare for an organisation, you confirm you have authority to bind that organisation.</p>
+            <h3>Your content</h3>
+            <p>You keep ownership of what you share. You grant TShare only the limited licence needed to store, transmit and display your content to the recipient and to operate the service. You are responsible for having the right to share the content you upload.</p>
+            <h3>Keys and access</h3>
+            <p>Short codes are not secret in the way a password is. Anyone who has a key, a link or a QR code can attempt to claim a share until it expires or is consumed. Password protection and one-time access are available for sensitive content; use them. Do not reuse a key for something you cannot afford to lose.</p>
+            <h3>Service availability</h3>
+            <p>TShare is provided on an “as is” and “as available” basis without warranties of any kind. We do not guarantee that a share will always be available, that a code will never be guessed, or that the service will be uninterrupted. To the maximum extent permitted by law, our aggregate liability is limited to the amount you paid us in the previous 12 months.</p>
+            <h3>Changes and termination</h3>
+            <p>We may update these terms, change limits, or suspend access for abuse. Material changes will be reflected by the “last updated” date. You may stop using TShare or delete your account at any time.</p>
+          </section>
+
+          <section id="fair-use" class="legal-section">
+            <span class="eyebrow">05 / Fair use</span>
+            <h2>Do not make us the problem.</h2>
+            <p class="legal-lede">TShare is for legitimate sharing. The following uses are not allowed:</p>
+            <ul class="legal-list">
+              <li>Malware, phishing, credential theft, or links designed to deceive.</li>
+              <li>Child sexual abuse material, non-consensual intimate imagery, or content that exploits minors.</li>
+              <li>Illegal goods, violent threats, harassment, or targeted abuse.</li>
+              <li>Spamming public rooms, flooding the API, or attempting to bypass rate limits.</li>
+              <li>Scraping, probing, or attacking the service or another person’s account.</li>
+              <li>Uploading content you do not have the rights to share.</li>
+            </ul>
+            <p>We may remove content, revoke keys, pause dropboxes, or terminate accounts that violate these rules. Reports can be sent to <a href="mailto:abuse@tshare.app" data-abuse-email>abuse@tshare.app</a> with as much detail as possible.</p>
+          </section>
+
+          <section id="premium" class="legal-section">
+            <span class="eyebrow">06 / Premium</span>
+            <h2>A custom key, on a 30-day clock.</h2>
+            <p class="legal-lede">Premium keys are a convenience, not a guarantee of permanence.</p>
+            <p>A premium key reserves one 4- or 6-character code for your account for 30 days. You can renew it from the dashboard, which extends the lease by another 30 days from the current expiry. We may reclaim codes that remain expired, are used for abuse, or are subject to a legal request.</p>
+            <p>This deployment uses a simulated checkout: activating or renewing a key does not charge a card. The premium-code Edge Function is webhook-ready for a real payment provider. In production, a provider webhook must be verified before a key is granted.</p>
+            <p class="legal-note">Premium keys do not make a share secret. They only make the key easier to remember. Use a password and a short expiry for sensitive content.</p>
+          </section>
+
+          <section id="contact" class="legal-section">
+            <span class="eyebrow">07 / Contact</span>
+            <h2>Talk to a person.</h2>
+            <p class="legal-lede">Questions, security reports, privacy requests and takedown notices are welcome.</p>
+            <div class="contact-grid">
+              <a class="contact-card" href="mailto:hello@tshare.app" data-support-email><span>General &amp; support</span><strong>hello@tshare.app</strong><small>Usually within two business days</small></a>
+              <a class="contact-card" href="mailto:abuse@tshare.app" data-abuse-email><span>Abuse &amp; takedown</span><strong>abuse@tshare.app</strong><small>Include the key or room code</small></a>
+              <a class="contact-card" href="mailto:security@tshare.app"><span>Security</span><strong>security@tshare.app</strong><small>Please do not test against other users</small></a>
+            </div>
+            <p class="legal-note">Messages about a specific share should include the key. Never include a password or the content itself in an email.</p>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="TShare home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__word">T<span>Share</span></span></a>
+          <p>One short key for the things that shouldn’t get lost in a thread.</p>
+          <div class="hero-meta"><span class="footer-status">All systems normal</span></div>
+        </div>
+        <div class="footer-col"><h4>Create</h4><a href="index.html#share-studio">Share text</a><a href="index.html#share-studio">Share image</a><a href="index.html#share-studio">Share file</a><a href="dashboard.html#premium">Buy a code</a></div>
+        <div class="footer-col"><h4>Explore</h4><a href="receive.html">Receive</a><a href="rooms.html">Public rooms</a><a href="dashboard.html">Dashboard</a><a href="dashboard.html#dropbox">Dropbox</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="legal.html#about">About</a><a href="legal.html#contact">Contact</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a></div>
+      </div>
+      <div class="footer-bottom"><span>© <span data-year>2026</span> TShare. Built for the short version.</span><span class="footer-status">Serverless by design</span></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receive — TShare</title>
+  <meta name="description" content="Enter the 4-character code shared with you to retrieve text, images, or files instantly. Free, no account required.">
+  <meta name="theme-color" content="#070a11">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("tshare:theme");
+      document.documentElement.setAttribute("data-theme", savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+    } catch (e) {}
+  </script>
+  <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/receive.js" defer></script>
+</head>
+<body data-page="receive">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="index.html" aria-label="TShare home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__word">T<span>Share</span></span>
+        <span class="brand__beta">beta</span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <div class="nav-links">
+          <a class="nav-link" href="dashboard.html" data-nav-link="dashboard">Dashboard</a>
+          <a class="nav-link nav-link--buy" href="dashboard.html#premium">Buy code</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown-menu" role="menu">
+              <a href="index.html#share-studio" data-share-intent="text" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M5 12h10M5 18h7"/></svg></span><span class="dropdown-text"><strong>Share text</strong><span>Notes, links &amp; snippets</span></span></a>
+              <a href="index.html#share-studio" data-share-intent="image" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span><span class="dropdown-text"><strong>Share image</strong><span>Up to 5 MB, instant preview</span></span></a>
+              <a href="index.html#share-studio" data-share-intent="file" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="dropdown-text"><strong>Share file</strong><span>Private transfer up to 50 MB</span></span></a>
+            </div>
+          </div>
+          <a class="nav-link is-active" href="receive.html" data-nav-link="receive" aria-current="page">Receive</a>
+          <a class="nav-link" href="rooms.html" data-nav-link="rooms">Public rooms</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">More <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="dropdown-menu" role="menu">
+              <a href="legal.html#about" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="dropdown-text"><strong>About TShare</strong><span>Why we built the short-code way</span></span></a>
+              <a href="legal.html#contact" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span class="dropdown-text"><strong>Contact</strong><span>Support, abuse &amp; questions</span></span></a>
+              <a href="legal.html#privacy" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6Z"/></svg></span><span class="dropdown-text"><strong>Privacy</strong><span>Privacy Policy &amp; data choices</span></span></a>
+              <a href="legal.html#terms" role="menuitem"><span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="dropdown-text"><strong>Terms</strong><span>Fair-use rules for the service</span></span></a>
+            </div>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <div class="auth-guest" data-auth="guest">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.8 3-6 7-6s6.4 2.2 7 6"/></svg>
+            <span class="guest-label">Guest</span>
+            <a href="dashboard.html#auth-login">Log in</a>
+            <a href="dashboard.html#auth-register">Register</a>
+          </div>
+          <div class="auth-user" data-auth="user" hidden>
+            <a class="user-chip" href="dashboard.html" title="Open dashboard"><span class="avatar" data-user-initial>G</span><span class="user-chip__name" data-user-name>Member</span></a>
+            <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M9 12h9"/></svg></button>
+          </div>
+          <a class="btn btn--primary" href="index.html#share-studio">New share</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="receive-page">
+      <div class="container">
+        <div class="page-intro receive-intro">
+          <div>
+            <span class="eyebrow">Claim content</span>
+            <h1>Receive <span class="accent-text">content.</span></h1>
+            <p class="lede">Enter the 4-character code shared with you to retrieve text, images, or files.</p>
+          </div>
+          <div class="receive-badges">
+            <span class="badge">Instant</span>
+            <span class="badge">Free</span>
+            <span class="badge">No account</span>
+          </div>
+        </div>
+
+        <div class="receive-layout">
+          <div class="receive-main">
+            <section class="receive-card" aria-labelledby="receive-card-title">
+              <div class="receive-card__head">
+                <div>
+                  <h2 id="receive-card-title">Open a key</h2>
+                  <p>Choose the key length, then enter the code.</p>
+                </div>
+                <span class="secure-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  secure
+                </span>
+              </div>
+
+              <div id="standard-receive">
+                <div class="mode-row">
+                  <span class="option-label">Key mode <span>select the length you were given</span></span>
+                  <div class="segmented mode-toggle" role="group" aria-label="Key length">
+                    <button class="segmented__btn is-active" type="button" data-code-mode="4" aria-pressed="true">4 Characters</button>
+                    <button class="segmented__btn" type="button" data-code-mode="6" aria-pressed="false">6 Characters</button>
+                  </div>
+                </div>
+
+                <div class="code-entry">
+                  <label class="option-label" for="code-input-0">Your key <span>not case-sensitive</span></label>
+                  <div class="code-inputs" id="code-inputs" role="group" aria-label="Enter your share key"></div>
+                  <p class="code-hint" id="code-hint">Enter the 4-character code from the sender.</p>
+                </div>
+
+                <div class="receive-primary-actions">
+                  <button class="btn btn--primary btn--lg" id="receive-btn" type="button">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="btn__idle">Receive <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+                  </button>
+                  <button class="btn btn--ghost btn--lg" id="scan-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+                    Scan QR to receive
+                  </button>
+                </div>
+
+                <div class="receive-secondary-actions">
+                  <button class="text-btn" id="map-btn" type="button" aria-expanded="false" aria-controls="relay-panel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 18-5 2V6l5-2 6 2 5-2v14l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+                    Relay map
+                  </button>
+                  <button class="text-btn" id="clear-btn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4-8-4Z"/><path d="m4 7 8 4v10l-8-4V7ZM20 7l-8 4v10l8-4V7Z"/></svg>
+                    Clear
+                  </button>
+                  <span class="receive-helper"><span class="pulse-dot"></span>No account needed</span>
+                </div>
+
+                <div class="receive-viewer" id="receive-viewer" hidden aria-live="polite">
+                  <div class="viewer-state viewer-loading" data-viewer-state="loading">
+                    <span class="loader-ring" aria-hidden="true"></span>
+                    <h3>Checking the store…</h3>
+                    <p>Verifying the key, expiry, and protection.</p>
+                  </div>
+
+                  <div class="viewer-state viewer-password" data-viewer-state="password" hidden>
+                    <span class="state-icon state-icon--lock">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>
+                    </span>
+                    <h3>This key is password-locked.</h3>
+                    <p>Ask the sender for the password, then unlock the share below.</p>
+                    <form class="viewer-password-form" id="viewer-password-form">
+                      <div class="input-group">
+                        <label class="visually-hidden" for="viewer-password">Share password</label>
+                        <input class="input" id="viewer-password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter share password" required>
+                        <button class="input-group__action" type="button" data-toggle-password="viewer-password" aria-label="Show password">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                      </div>
+                      <button class="btn btn--primary" id="unlock-btn" type="submit">Unlock share</button>
+                      <div class="form-error" id="password-error" role="alert"></div>
+                    </form>
+                  </div>
+
+                  <div class="viewer-state viewer-error" data-viewer-state="error" hidden>
+                    <span class="state-icon state-icon--error">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01"/></svg>
+                    </span>
+                    <h3 id="viewer-error-title">That key didn’t open.</h3>
+                    <p id="viewer-error-message">Check the code and try again.</p>
+                    <button class="btn btn--ghost" id="viewer-back-btn" type="button">Try another key</button>
+                  </div>
+
+                  <div class="viewer-state viewer-success" data-viewer-state="success" hidden>
+                    <div class="viewer-success-head">
+                      <div>
+                        <span class="badge badge--accent" id="viewer-type-badge">Text share</span>
+                        <h3>You’re in.</h3>
+                      </div>
+                      <div class="viewer-success-meta" id="viewer-success-meta"></div>
+                    </div>
+
+                    <div class="viewer-one-time" id="viewer-one-time" hidden>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+                      <span><strong>1-time share.</strong> This content has now been destroyed from the store.</span>
+                    </div>
+
+                    <div class="viewer-text-wrap" id="viewer-text-wrap" hidden>
+                      <div class="viewer-toolbar">
+                        <span class="viewer-toolbar__label">Shared text</span>
+                        <button class="text-btn" id="copy-text-btn" type="button">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          Copy
+                        </button>
+                      </div>
+                      <pre class="viewer-text" id="viewer-text"></pre>
+                    </div>
+
+                    <div class="viewer-image-wrap" id="viewer-image-wrap" hidden>
+                      <div class="viewer-toolbar">
+                        <span class="viewer-toolbar__label">Shared image</span>
+                        <a class="text-btn" id="download-image-link" href="#" download>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M5 20h14"/></svg>
+                          Download
+                        </a>
+                      </div>
+                      <div class="viewer-image-frame">
+                        <img id="viewer-image" alt="Shared image preview">
+                      </div>
+                    </div>
+
+                    <div class="viewer-file-wrap" id="viewer-file-wrap" hidden>
+                      <div class="viewer-file-card">
+                        <span class="viewer-file-icon">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+                        </span>
+                        <div class="viewer-file-info">
+                          <strong id="viewer-file-name">file</strong>
+                          <span id="viewer-file-meta">File</span>
+                        </div>
+                        <a class="btn btn--primary" id="download-file-link" href="#" download>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M5 20h14"/></svg>
+                          Download
+                        </a>
+                      </div>
+                    </div>
+
+                    <div class="viewer-footer">
+                      <span class="form-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Delivered over a short-lived signed link</span>
+                      <button class="btn btn--soft" id="receive-another" type="button">Receive another</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="dropbox-receive" hidden>
+                <div class="dropbox-claim-head">
+                  <span class="badge badge--warm">Organization dropbox</span>
+                  <h2>Send securely to <span id="dropbox-org-name">the organization</span>.</h2>
+                  <p>This public dropbox delivers files straight to an organization dashboard. No account needed.</p>
+                  <div class="dropbox-code-chip">DROPBOX <code id="dropbox-code-label">········</code></div>
+                </div>
+                <form id="dropbox-form" novalidate>
+                  <div class="dropzone receive-dropzone" id="dropbox-dropzone" tabindex="0" role="button" aria-label="Choose a file to deliver">
+                    <input id="dropbox-file" type="file" aria-label="Choose a file to deliver">
+                    <div class="dropzone__inner">
+                      <span class="dropzone__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+                      <span class="dropzone__title">Drop a file here or <span>browse</span></span>
+                      <span class="dropzone__meta">Up to 50 MB · private transfer</span>
+                    </div>
+                  </div>
+                  <div id="dropbox-file-preview" hidden></div>
+                  <div class="dropbox-fields">
+                    <div class="field">
+                      <label class="field__label" for="dropbox-sender">Your name <span>optional</span></label>
+                      <input class="input" id="dropbox-sender" maxlength="80" placeholder="Who’s sending this?" autocomplete="name">
+                    </div>
+                    <div class="field">
+                      <label class="field__label" for="dropbox-note">Note <span>optional</span></label>
+                      <textarea class="textarea dropbox-note" id="dropbox-note" maxlength="500" placeholder="Add a short message for the team…"></textarea>
+                    </div>
+                  </div>
+                  <div class="form-error" id="dropbox-error" role="alert"></div>
+                  <div class="progress-block" id="dropbox-progress">
+                    <div class="progress-head"><span id="dropbox-progress-label">Uploading securely…</span><span id="dropbox-progress-percent">0%</span></div>
+                    <div class="progress-track"><div class="progress-fill" id="dropbox-progress-fill"></div></div>
+                  </div>
+                  <button class="btn btn--primary btn--lg btn--block" id="dropbox-submit" type="submit">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="btn__idle">Deliver file <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+                  </button>
+                </form>
+                <div class="dropbox-success" id="dropbox-success" hidden aria-live="polite">
+                  <span class="result-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
+                  <h3>Delivered safely.</h3>
+                  <p>The organization can now retrieve your file from their dashboard.</p>
+                  <button class="btn btn--ghost" id="dropbox-again" type="button">Send another file</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="relay-panel" id="relay-panel" hidden aria-labelledby="relay-title">
+              <div class="relay-panel__head">
+                <div>
+                  <span class="eyebrow">Regional relay</span>
+                  <h2 id="relay-title">Your key travels light.</h2>
+                </div>
+                <span class="badge">All edges nominal</span>
+              </div>
+              <div class="relay-map" aria-label="Stylized map of TShare relay regions">
+                <div class="relay-map__grid" aria-hidden="true"></div>
+                <span class="relay-node relay-node--na" data-relay="North America"><span></span>NA</span>
+                <span class="relay-node relay-node--sa" data-relay="South America"><span></span>SA</span>
+                <span class="relay-node relay-node--eu" data-relay="Europe"><span></span>EU</span>
+                <span class="relay-node relay-node--af" data-relay="Africa"><span></span>AF</span>
+                <span class="relay-node relay-node--as" data-relay="Asia"><span></span>AS</span>
+                <span class="relay-node relay-node--oc" data-relay="Oceania"><span></span>OC</span>
+                <div class="relay-orbit" aria-hidden="true"></div>
+                <div class="relay-map__label"><strong>Global edge network</strong><span>download links are minted on demand</span></div>
+              </div>
+              <div class="relay-list">
+                <div><span><span class="pulse-dot"></span>Americas relay</span><strong>Online</strong></div>
+                <div><span><span class="pulse-dot"></span>Europe relay</span><strong>Online</strong></div>
+                <div><span><span class="pulse-dot"></span>Asia-Pacific relay</span><strong>Online</strong></div>
+              </div>
+              <p class="form-note">The nearest healthy edge handles each request. This panel is a status view, not location tracking.</p>
+            </section>
+          </div>
+
+          <aside class="receive-aside" aria-label="Receive guide">
+            <div class="aside-card guide-card">
+              <span class="eyebrow">3-step retrieval</span>
+              <ol class="mini-steps">
+                <li><span class="mini-steps__number">1</span><div><strong>Enter the code</strong><p>The 4- or 6-character key from the sender.</p></div></li>
+                <li><span class="mini-steps__number">2</span><div><strong>Receive from the store</strong><p>We verify the key, expiry, and any password.</p></div></li>
+                <li><span class="mini-steps__number">3</span><div><strong>Download the file</strong><p>Copy the text, save the image, or take the file.</p></div></li>
+              </ol>
+              <div class="guide-tip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.4 10.9c.7.5 1 1.3 1 2.1h4.8c0-.8.3-1.6 1-2.1A6 6 0 0 0 12 3Z"/><path d="M9.5 19h5M10.5 22h3"/></svg>
+                <p><strong>Tip:</strong> codes skip lookalike characters, so there’s no O/0 or I/1 confusion.</p>
+              </div>
+            </div>
+
+            <div class="aside-card deposit-card">
+              <div class="deposit-art" aria-hidden="true">
+                <span class="deposit-code">4F9K</span>
+                <span class="deposit-ring deposit-ring--one"></span>
+                <span class="deposit-ring deposit-ring--two"></span>
+                <span class="deposit-spark">✦</span>
+              </div>
+              <h3>Private by default.</h3>
+              <p>Expired and one-time content is removed from the store. Download links expire in minutes.</p>
+              <a class="text-btn" href="legal.html#privacy">How privacy works <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal scanner-modal" id="scanner-dialog" aria-labelledby="scanner-title">
+    <div class="modal__head">
+      <div>
+        <span class="eyebrow">Camera or image</span>
+        <h2 id="scanner-title">Scan the QR.</h2>
+      </div>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Close scanner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal__intro">Point your camera at a TShare QR code, or choose a screenshot from your device.</p>
+    <div class="scanner-stage">
+      <div id="qr-reader" aria-label="QR camera preview"></div>
+      <div class="scanner-empty" id="scanner-empty">
+        <span class="scanner-empty__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
+        <strong>Camera is off</strong>
+        <span>Start the camera below, or scan an image file.</span>
+      </div>
+      <div class="scanner-corners" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="scanner-actions">
+      <button class="btn btn--primary" id="scanner-start" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1"/><path d="M9 12h6"/></svg>
+        Start camera
+      </button>
+      <button class="btn btn--ghost" id="scanner-stop" type="button" hidden>Stop camera</button>
+      <label class="btn btn--soft" for="scanner-file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
+        Choose image
+        <input id="scanner-file" class="visually-hidden" type="file" accept="image/*">
+      </label>
+    </div>
+    <div class="form-error" id="scanner-error" role="alert"></div>
+    <p class="form-note">Camera access stays on your device. We never upload scanner frames.</p>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="TShare home"><span class="brand__mark" aria-hidden="true"></span><span class="brand__word">T<span>Share</span></span></a>
+          <p>One short key for the things that shouldn’t get lost in a thread.</p>
+          <div class="hero-meta"><span class="footer-status">All systems normal</span></div>
+        </div>
+        <div class="footer-col"><h4>Create</h4><a href="index.html#share-studio">Share text</a><a href="index.html#share-studio">Share image</a><a href="index.html#share-studio">Share file</a><a href="dashboard.html#premium">Buy a code</a></div>
+        <div class="footer-col"><h4>Explore</h4><a href="receive.html">Receive</a><a href="rooms.html">Public rooms</a><a href="dashboard.html">Dashboard</a><a href="dashboard.html#dropbox">Dropbox</a></div>
+        <div class="footer-col"><h4>Company</h4><a href="legal.html#about">About</a><a href="legal.html#contact">Contact</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a></div>
+      </div>
+      <div class="footer-bottom"><span>© <span data-year>2026</span> TShare. Built for the short version.</span><span class="footer-status">Serverless by design</span></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TShare — One 4-character key. Anything inside.</title>
+  <meta name="description" content="Share text, images, and files with one memorable 4- or 6-character key. No account, auto-expiring links, and optional password protection.">
+  <meta name="theme-color" content="#070a11">
+  <meta property="og:title" content="TShare — One key. Anything inside.">
+  <meta property="og:description" content="Send anything with a short code. Retrieve instantly. No account required.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="./">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("tshare:theme");
+      document.documentElement.setAttribute("data-theme", savedTheme || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+    } catch (e) {}
+  </script>
+  <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/share.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="index.html" aria-label="TShare home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__word">T<span>Share</span></span>
+        <span class="brand__beta">beta</span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation">
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <div class="nav-links">
+          <a class="nav-link" href="dashboard.html" data-nav-link="dashboard">Dashboard</a>
+          <a class="nav-link nav-link--buy" href="dashboard.html#premium">Buy code</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
+              Share
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <a href="index.html#share-studio" data-share-intent="text" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M5 12h10M5 18h7"/></svg></span>
+                <span class="dropdown-text"><strong>Share text</strong><span>Notes, links &amp; snippets</span></span>
+              </a>
+              <a href="index.html#share-studio" data-share-intent="image" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></span>
+                <span class="dropdown-text"><strong>Share image</strong><span>Up to 5 MB, instant preview</span></span>
+              </a>
+              <a href="index.html#share-studio" data-share-intent="file" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                <span class="dropdown-text"><strong>Share file</strong><span>Private transfer up to 50 MB</span></span>
+              </a>
+            </div>
+          </div>
+          <a class="nav-link" href="receive.html" data-nav-link="receive">Receive</a>
+          <a class="nav-link" href="rooms.html" data-nav-link="rooms">Public rooms</a>
+          <div class="nav-dropdown">
+            <button class="nav-dropdown__toggle" type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true">
+              More
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <a href="legal.html#about" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+                <span class="dropdown-text"><strong>About TShare</strong><span>Why we built the short-code way</span></span>
+              </a>
+              <a href="legal.html#contact" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+                <span class="dropdown-text"><strong>Contact</strong><span>Support, abuse &amp; questions</span></span>
+              </a>
+              <a href="legal.html#privacy" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8 7 10 4.1-2 7-5.4 7-10V6Z"/></svg></span>
+                <span class="dropdown-text"><strong>Privacy</strong><span>Privacy Policy &amp; data choices</span></span>
+              </a>
+              <a href="legal.html#terms" role="menuitem">
+                <span class="dropdown-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                <span class="dropdown-text"><strong>Terms</strong><span>Fair-use rules for the service</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <div class="auth-guest" data-auth="guest">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.8 3-6 7-6s6.4 2.2 7 6"/></svg>
+            <span class="guest-label">Guest</span>
+            <a href="dashboard.html#auth-login">Log in</a>
+            <a href="dashboard.html#auth-register">Register</a>
+          </div>
+          <div class="auth-user" data-auth="user" hidden>
+            <a class="user-chip" href="dashboard.html" title="Open dashboard">
+              <span class="avatar" data-user-initial>G</span>
+              <span class="user-chip__name" data-user-name>Member</span>
+            </a>
+            <button class="icon-btn" type="button" data-signout aria-label="Sign out" title="Sign out">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M9 12h9"/></svg>
+            </button>
+          </div>
+          <a class="btn btn--primary" href="#share-studio">New share</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">The short-code share layer</span>
+          <h1>
+            <span class="line">One key.</span>
+            <span class="line"><span class="hero-key accent-text">Anything inside.</span></span>
+          </h1>
+          <p class="lede">Send a note, image, or file with one memorable key. No accounts. No clunky attachment chains. Just create a code, share it, and let it disappear when you choose.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary btn--lg" href="#share-studio">
+              Create a share
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="receive.html">Receive a code</a>
+          </div>
+
+          <form class="quick-receive" id="quick-receive-form" action="receive" method="get" autocomplete="off">
+            <span class="quick-receive__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h6v6h-3"/></svg>
+            </span>
+            <label class="visually-hidden" for="quick-code">Share key</label>
+            <input id="quick-code" name="code" type="text" maxlength="6" placeholder="Enter a 4 or 6 character key" spellcheck="false" autocapitalize="characters" autocomplete="off">
+            <button class="btn btn--soft" type="submit" aria-label="Receive this key">Open</button>
+          </form>
+
+          <div class="hero-meta">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>No signup needed</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Passwords optional</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>6-hour auto-burn</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-visual-glow" aria-hidden="true"></div>
+          <section class="studio" id="share-studio" aria-labelledby="studio-title">
+            <div class="studio__head">
+              <div class="studio__title">
+                <span class="studio__title-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v13m0 0 4-4m-4 4-4-4"/><path d="M5 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+                </span>
+                <div>
+                  <h2 id="studio-title">New share</h2>
+                  <p>Pick a format. We’ll make the key.</p>
+                </div>
+              </div>
+              <span class="studio__status">End-to-end TLS</span>
+            </div>
+
+            <div class="studio-tabs" role="tablist" aria-label="Choose a share type">
+              <button class="studio-tab" id="tab-text" type="button" role="tab" aria-selected="true" aria-controls="panel-text" data-share-tab="text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M5 12h10M5 18h7"/></svg>
+                Text
+              </button>
+              <button class="studio-tab" id="tab-image" type="button" role="tab" aria-selected="false" aria-controls="panel-image" data-share-tab="image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+                Image
+              </button>
+              <button class="studio-tab" id="tab-file" type="button" role="tab" aria-selected="false" aria-controls="panel-file" data-share-tab="file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+                File
+              </button>
+            </div>
+
+            <form id="share-form" novalidate>
+              <div class="studio__body">
+                <div class="studio-panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+                  <div class="share-text-wrap">
+                    <label class="visually-hidden" for="share-text">Text to share</label>
+                    <textarea class="textarea share-textarea" id="share-text" maxlength="25000" placeholder="Paste a note, a link, a password, a code snippet…" spellcheck="true"></textarea>
+                    <span class="share-textarea__count"><span id="text-count">0</span> / 25,000</span>
+                  </div>
+                </div>
+
+                <div class="studio-panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+                  <div class="dropzone" id="image-dropzone" tabindex="0" role="button" aria-label="Choose an image or drag one here">
+                    <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" aria-label="Choose an image">
+                    <div class="dropzone__inner">
+                      <span class="dropzone__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+                      </span>
+                      <span class="dropzone__title">Drop an image here or <span>browse</span></span>
+                      <span class="dropzone__meta">PNG, JPG, GIF, WebP or AVIF · max 5 MB</span>
+                    </div>
+                  </div>
+                  <div id="image-preview" hidden></div>
+                </div>
+
+                <div class="studio-panel" id="panel-file" role="tabpanel" aria-labelledby="tab-file" hidden>
+                  <div class="dropzone" id="file-dropzone" tabindex="0" role="button" aria-label="Choose a file or drag one here">
+                    <input id="file-input" type="file" aria-label="Choose a file">
+                    <div class="dropzone__inner">
+                      <span class="dropzone__icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+                      </span>
+                      <span class="dropzone__title">Drop a file here or <span>browse</span></span>
+                      <span class="dropzone__meta">Any everyday file · up to 50 MB</span>
+                    </div>
+                  </div>
+                  <div id="file-preview" hidden></div>
+                </div>
+
+                <div class="share-options">
+                  <div class="option-group">
+                    <span class="option-label">Validity <span>how long it lives</span></span>
+                    <div class="validity-grid">
+                      <div class="validity-option">
+                        <input id="validity-unlimited" name="validity" type="radio" value="unlimited">
+                        <label class="validity-card" for="validity-unlimited"><strong>No limit</strong><span>until revoked</span></label>
+                      </div>
+                      <div class="validity-option">
+                        <input id="validity-once" name="validity" type="radio" value="one_time">
+                        <label class="validity-card" for="validity-once"><strong>1-time</strong><span>self-destructs</span></label>
+                      </div>
+                      <div class="validity-option">
+                        <input id="validity-six-hours" name="validity" type="radio" value="six_hours" checked>
+                        <label class="validity-card" for="validity-six-hours"><strong>6 hours</strong><span>auto-expire</span></label>
+                      </div>
+                    </div>
+                    <p class="form-note guest-expiry-note" id="guest-expiry-note" hidden>Guests can send 6-hour or one-time keys. <a href="dashboard.html#auth-login">Sign in</a> for no-expiry shares and a dashboard.</p>
+                  </div>
+
+                  <div class="option-group">
+                    <span class="option-label">Key length <span>generated</span></span>
+                    <div class="length-control" role="group" aria-label="Key length">
+                      <button type="button" data-code-length="4" aria-pressed="true"><strong>4</strong>characters</button>
+                      <button type="button" data-code-length="6" aria-pressed="false"><strong>6</strong>characters</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="advanced-row">
+                  <label class="password-toggle" for="password-enabled">
+                    <input type="checkbox" id="password-enabled" class="visually-hidden">
+                    <span class="switch" aria-hidden="true"></span>
+                    Password lock
+                  </label>
+                  <div class="premium-code-toggle" id="premium-code-toggle">
+                    <span class="badge badge--warm">Premium</span>
+                    <label for="use-premium-code"><input id="use-premium-code" type="checkbox"> Use <code id="premium-code-label">my code</code></label>
+                  </div>
+                  <span class="form-note">Recipients never need an account.</span>
+                </div>
+
+                <div class="password-field" id="password-field" hidden>
+                  <label class="visually-hidden" for="share-password">Password</label>
+                  <div class="input-group">
+                    <input class="input" id="share-password" type="password" minlength="4" maxlength="128" placeholder="Set a password (4–128 characters)" autocomplete="new-password">
+                    <button class="input-group__action" type="button" data-toggle-password="share-password" aria-label="Show password">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-error" id="share-error" role="alert"></div>
+
+                <div class="progress-block" id="upload-progress">
+                  <div class="progress-head"><span id="progress-label">Uploading securely…</span><span id="progress-percent">0%</span></div>
+                  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+                </div>
+
+                <div class="studio__submit">
+                  <button class="btn btn--primary btn--lg" id="create-share-btn" type="submit">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span class="btn__idle">
+                      Generate secure key
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="studio__body studio-result" id="share-result" hidden aria-live="polite">
+              <div class="result-success-head">
+                <span class="result-success-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </span>
+                <div>
+                  <h3>Your key is live.</h3>
+                  <p>Share the key or the link. It’s ready to receive.</p>
+                </div>
+              </div>
+
+              <div class="generated-code" id="result-code" aria-label="Generated share key"></div>
+
+              <div class="result-info-grid">
+                <div class="result-info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>
+                  <div><span>Format</span><strong id="result-format">Text</strong></div>
+                </div>
+                <div class="result-info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>
+                  <div><span>Expires</span><strong id="result-expiry">In 6 hours</strong></div>
+                </div>
+                <div class="result-info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  <div><span>Protection</span><strong id="result-protection">Code only</strong></div>
+                </div>
+                <div class="result-info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/></svg>
+                  <div><span>Retrieval</span><strong id="result-retrieval">Reusable until expiry</strong></div>
+                </div>
+              </div>
+
+              <div class="share-link-row">
+                <span id="result-link-text">https://tshare.app/receive?code=····</span>
+                <button class="icon-btn" id="copy-share-link" type="button" aria-label="Copy share link" title="Copy share link">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+
+              <div class="result-lower">
+                <div class="result-actions">
+                  <button class="btn btn--soft" id="copy-share-key" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copy key
+                  </button>
+                  <button class="btn btn--ghost" id="share-native" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>
+                    Share
+                  </button>
+                  <button class="btn btn--ghost" type="button" data-download-qr>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h6v6h-3"/></svg>
+                    QR
+                  </button>
+                </div>
+                <div class="qr-frame" id="result-qr" aria-label="QR code for the share link"></div>
+              </div>
+
+              <p class="result-note" id="result-note"><strong>One key, one moment.</strong> The code stops working after the validity you chose. Files stay in a private bucket.</p>
+              <button class="result-create-another" id="create-another" type="button">Create another share</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker-shell">
+      <div class="container">
+        <div class="ticker" data-ticker aria-label="Recent premium code activity">
+          <span class="ticker__badge">Code drop</span>
+          <div class="ticker__viewport">
+            <div class="ticker__track">
+              <div class="ticker__group"><span class="ticker__item"><span class="ticker__spark">✦</span><strong>Live premium feed</strong><span> loading recent claims…</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">How it works</span>
+            <h2>Three beats.<br>Then it’s gone.</h2>
+          </div>
+          <p>A share is a tiny envelope with a memorable address. No recipient inbox, no account wall, no trail you have to clean up.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+            <h3>Drop it in</h3>
+            <p>Add text, an image, or a file. Lock it with a password, choose a 4- or 6-character key, and set the lifespan.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 12h8M8 16h5M7 4h7l4 4v12H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M14 4v5h5"/></svg></span>
+            <h3>Send the key</h3>
+            <p>Text it, say it out loud, or share the QR. The key is the only thing your recipient needs. No signup required.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M5 18h14"/></svg></span>
+            <h3>Lift it out</h3>
+            <p>They claim it instantly. One-time shares self-destruct on first open; 6-hour shares disappear automatically.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container feature-grid">
+        <article class="feature-panel feature-panel--accent">
+          <span class="badge badge--accent">Privacy by subtraction</span>
+          <h3>Less storage. Less exposure.</h3>
+          <p>We keep only what the share needs, for only as long as it needs it. Private storage, short-lived signed links, and scheduled cleanup are built in.</p>
+          <ul class="feature-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Expired shares are purged automatically</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Optional PBKDF2 password protection</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Files arrive through short-lived signed URLs</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="receive.html">Try receive</a>
+            <a class="btn btn--ghost" href="legal.html#privacy">Read privacy</a>
+          </div>
+        </article>
+        <article class="feature-panel room-tease">
+          <div>
+            <span class="badge badge--plain">Open room protocol</span>
+            <h3>Say it out loud.</h3>
+            <p>Spin up a public room and bring everyone into the same live feed. Presence, typing dots, and throwaway room codes included.</p>
+          </div>
+          <div>
+            <div class="room-tease__messages" aria-hidden="true">
+              <div class="room-bubble">Did everyone get the key? <small>orbit · now</small></div>
+              <div class="room-bubble room-bubble--alt">4F9K is live. I’m in. <small>you · now</small></div>
+            </div>
+            <a class="btn btn--ghost btn--block" href="rooms.html">Open public rooms <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section--tight">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <span class="eyebrow">Premium keys</span>
+            <h2>Make your key part of the message.</h2>
+            <p>Claim a memorable custom code, keep it renewable for 30 days, and use it across unlimited shares. Organization dropboxes are available in the dashboard, too.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn--primary" href="dashboard.html#premium">Claim your code</a>
+            <a class="btn btn--ghost" href="rooms.html">Meet the rooms</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="TShare home">
+            <span class="brand__mark" aria-hidden="true"></span>
+            <span class="brand__word">T<span>Share</span></span>
+          </a>
+          <p>One short key for the things that shouldn’t get lost in a thread.</p>
+          <div class="hero-meta">
+            <span class="footer-status">All systems normal</span>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Create</h4>
+          <a href="index.html#share-studio">Share text</a>
+          <a href="index.html#share-studio">Share image</a>
+          <a href="index.html#share-studio">Share file</a>
+          <a href="dashboard.html#premium">Buy a code</a>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="receive.html">Receive</a>
+          <a href="rooms.html">Public rooms</a>
+          <a href="dashboard.html">Dashboard</a>
+          <a href="dashboard.html#dropbox">Dropbox</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="legal.html#about">About</a>
+          <a href="legal.html#contact">Contact</a>
+          <a href="legal.html#privacy">Privacy</a>
+          <a href="legal.html#terms">Terms</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> TShare. Built for the short version.</span>
+        <span class="footer-status">Serverless by design</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

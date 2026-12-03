@@ -1,0 +1,59 @@
+{
+  "name": "TShare — One short key. Anything inside.",
+  "short_name": "TShare",
+  "description": "Send text, images and files with a memorable 4- or 6-character key. No account needed to receive.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#070a11",
+  "theme_color": "#070a11",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New share",
+      "short_name": "Share",
+      "description": "Create a text, image or file share",
+      "url": "./index.html#share-studio",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Receive a key",
+      "short_name": "Receive",
+      "description": "Open a 4- or 6-character TShare key",
+      "url": "./receive.html",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Public rooms",
+      "short_name": "Rooms",
+      "description": "Join an ephemeral public room",
+      "url": "./rooms.html",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
